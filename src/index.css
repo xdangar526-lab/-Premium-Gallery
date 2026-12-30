@@ -1,0 +1,302 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body {
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Smooth 60/120fps soft green + subtle rose/red GPU-composited background */
+.gallery-canvas {
+  background-color: transparent;
+}
+
+body {
+  background-color: #f6faf7;
+}
+
+.dark body,
+html.dark body {
+  background-color: #0b130f;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  background-color: #f6faf7;
+  background-image:
+    radial-gradient(circle at 10% 6%, rgba(52, 211, 104, 0.17), transparent 48%),
+    radial-gradient(circle at 92% 24%, rgba(244, 63, 94, 0.10), transparent 46%),
+    radial-gradient(circle at 16% 86%, rgba(244, 63, 94, 0.08), transparent 46%),
+    radial-gradient(circle at 86% 90%, rgba(22, 184, 62, 0.14), transparent 50%),
+    linear-gradient(155deg, #f2fbf4 0%, #fcfafa 50%, #f4fbf6 100%);
+}
+
+html.dark body::before {
+  background-color: #0b130f;
+  background-image:
+    radial-gradient(circle at 10% 6%, rgba(34, 197, 94, 0.15), transparent 48%),
+    radial-gradient(circle at 92% 24%, rgba(244, 63, 94, 0.11), transparent 46%),
+    radial-gradient(circle at 16% 86%, rgba(244, 63, 94, 0.08), transparent 46%),
+    radial-gradient(circle at 86% 90%, rgba(16, 185, 64, 0.12), transparent 50%),
+    linear-gradient(155deg, #0b1510 0%, #141013 50%, #0b140f 100%);
+}
+
+.gpu-scroll-item {
+  contain: layout style;
+}
+
+/* Smooth Android-style transitions (compositor-only) */
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Smooth GPU-composited continuous rotating red border for HD Enhance banner */
+@keyframes hd-border-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.hd-rotating-border {
+  position: relative;
+  padding: 2.5px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgba(239, 68, 68, 0.28);
+  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.18);
+  isolation: isolate;
+}
+
+.hd-rotating-border::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(239, 68, 68, 0.15) 60deg,
+    #ef4444 105deg,
+    #ff3b5c 125deg,
+    #ff8fa3 138deg,
+    transparent 165deg,
+    transparent 240deg,
+    rgba(225, 29, 72, 0.2) 295deg,
+    #e11d48 330deg,
+    #ff4d6d 345deg,
+    transparent 360deg
+  );
+  animation: hd-border-spin 3.4s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Tactile lightweight 3D button & 3D shadow system (no blur lag) */
+.btn-3d-green {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    0 3.5px 0 #087a22,
+    0 6px 14px rgba(16, 185, 64, 0.30);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.btn-3d-green:active:not(:disabled) {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #087a22,
+    0 2px 6px rgba(16, 185, 64, 0.22);
+}
+
+.btn-3d-card {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3.5px 0 rgba(15, 23, 42, 0.10),
+    0 7px 14px rgba(15, 23, 42, 0.08);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.btn-3d-card:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 0 rgba(15, 23, 42, 0.10),
+    0 2px 5px rgba(15, 23, 42, 0.08);
+}
+
+html.dark .btn-3d-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 3.5px 0 rgba(0, 0, 0, 0.45),
+    0 7px 14px rgba(0, 0, 0, 0.32);
+}
+
+html.dark .btn-3d-card:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+.btn-3d-icon {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 3px 0 rgba(15, 23, 42, 0.12),
+    0 6px 12px rgba(15, 23, 42, 0.10);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.btn-3d-icon:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 0 rgba(15, 23, 42, 0.12),
+    0 2px 5px rgba(15, 23, 42, 0.08);
+}
+
+html.dark .btn-3d-icon {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 3px 0 rgba(0, 0, 0, 0.48),
+    0 6px 12px rgba(0, 0, 0, 0.30);
+}
+
+html.dark .btn-3d-icon:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(0, 0, 0, 0.48),
+    0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade-in,
+  .animate-scale-in,
+  .hd-rotating-border::before {
+    animation: none !important;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 64, 0.22);
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(74, 222, 128, 0.2);
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Video seek slider styling */
+input[type='range'].gallery-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+input[type='range'].gallery-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #22c55e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+input[type='range'].gallery-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #22c55e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* SD blur preview in the HD Enhance banner */
+.sd-preview-blur {
+  filter: blur(1.6px) contrast(0.92) saturate(0.85);
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Gallery",
+  "description": "Clean Android-style Gallery app with private on-device media organization, albums, video player, and real local ESRGAN AI HD photo enhancement.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

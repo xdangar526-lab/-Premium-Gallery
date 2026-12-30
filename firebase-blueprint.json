@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Live gallery configuration managed exclusively by the verified admin Gmail account.",
+      "type": "object",
+      "properties": {
+        "tagline": { "type": "string", "maxLength": 80 },
+        "showHdBanner": { "type": "boolean" },
+        "hdBannerTitle": { "type": "string", "maxLength": 60 },
+        "hdBannerSubtitle": { "type": "string", "maxLength": 140 },
+        "hdBorderAnimation": { "type": "boolean" },
+        "enhancerEnabled": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 200 },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tagline",
+        "showHdBanner",
+        "hdBannerTitle",
+        "hdBannerSubtitle",
+        "hdBorderAnimation",
+        "enhancerEnabled",
+        "maintenanceMode",
+        "maintenanceMessage",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "SyncedDevice": {
+      "title": "SyncedDevice",
+      "description": "A personal device registered by the verified owner account for multi-device gallery viewing.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 60 },
+        "platform": { "type": "string", "maxLength": 32 },
+        "itemCount": { "type": "number" },
+        "totalBytes": { "type": "number" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "deviceId",
+        "name",
+        "platform",
+        "itemCount",
+        "totalBytes",
+        "ownerUid",
+        "lastActiveAt"
+      ]
+    },
+    "SyncedMediaItem": {
+      "title": "SyncedMediaItem",
+      "description": "Metadata and optional Firebase Storage link for a synced photo or video belonging to a registered owner device.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 180 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["photo", "video", "gif"] },
+        "category": { "type": "string", "maxLength": 40 },
+        "size": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "duration": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "isFavorite": { "type": "boolean" },
+        "isEnhanced": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "downloadUrl": { "type": "string", "maxLength": 2048 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "mediaId",
+        "deviceId",
+        "ownerUid",
+        "name",
+        "mimeType",
+        "type",
+        "category",
+        "size",
+        "width",
+        "height",
+        "createdAt",
+        "isFavorite",
+        "isEnhanced",
+        "isDeleted",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Singleton gallery configuration document (configId = gallery). Writable only by the verified admin Gmail account."
+    },
+    "/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/SyncedDevice" },
+      "description": "Owner-only registry of personal devices synced to the Admin Panel."
+    },
+    "/devices/{deviceId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/SyncedMediaItem" },
+      "description": "Owner-only media index for each registered device."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Gallery",
+  "short_name": "Gallery",
+  "description": "Clean Android-style Gallery app with private on-device media organization, albums, video player, and real local AI HD photo enhancement.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#10b940",
+  "categories": ["photo", "utilities", "productivity"]
+}

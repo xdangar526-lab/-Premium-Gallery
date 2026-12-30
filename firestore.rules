@@ -1,0 +1,241 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'mdnirobi34@gmail.com';
+    }
+
+    function isValidAdminSettings(data) {
+      return data.keys().hasAll([
+          'tagline',
+          'showHdBanner',
+          'hdBannerTitle',
+          'hdBannerSubtitle',
+          'hdBorderAnimation',
+          'enhancerEnabled',
+          'maintenanceMode',
+          'maintenanceMessage',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'tagline',
+          'showHdBanner',
+          'hdBannerTitle',
+          'hdBannerSubtitle',
+          'hdBorderAnimation',
+          'enhancerEnabled',
+          'maintenanceMode',
+          'maintenanceMessage',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.tagline is string && data.tagline.size() <= 80
+        && data.showHdBanner is bool
+        && data.hdBannerTitle is string && data.hdBannerTitle.size() <= 60
+        && data.hdBannerSubtitle is string && data.hdBannerSubtitle.size() <= 140
+        && data.hdBorderAnimation is bool
+        && data.enhancerEnabled is bool
+        && data.maintenanceMode is bool
+        && data.maintenanceMessage is string && data.maintenanceMessage.size() <= 200
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSyncedDevice(data, deviceId) {
+      return data.keys().hasAll([
+          'deviceId',
+          'name',
+          'platform',
+          'itemCount',
+          'totalBytes',
+          'ownerUid',
+          'lastActiveAt'
+        ])
+        && data.keys().hasOnly([
+          'deviceId',
+          'name',
+          'platform',
+          'itemCount',
+          'totalBytes',
+          'ownerUid',
+          'lastActiveAt'
+        ])
+        && data.deviceId is string && data.deviceId == deviceId && data.deviceId.size() <= 64
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+        && data.platform is string && data.platform.size() > 0 && data.platform.size() <= 32
+        && data.itemCount is number && data.itemCount >= 0 && data.itemCount <= 1000000
+        && data.totalBytes is number && data.totalBytes >= 0
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.lastActiveAt == request.time;
+    }
+
+    function isValidSyncedMediaItem(data, deviceId, mediaId) {
+      return data.keys().hasAll([
+          'mediaId',
+          'deviceId',
+          'ownerUid',
+          'name',
+          'mimeType',
+          'type',
+          'category',
+          'size',
+          'width',
+          'height',
+          'createdAt',
+          'isFavorite',
+          'isEnhanced',
+          'isDeleted',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'mediaId',
+          'deviceId',
+          'ownerUid',
+          'name',
+          'mimeType',
+          'type',
+          'category',
+          'size',
+          'width',
+          'height',
+          'duration',
+          'createdAt',
+          'isFavorite',
+          'isEnhanced',
+          'isDeleted',
+          'downloadUrl',
+          'storagePath',
+          'updatedAt'
+        ])
+        && data.mediaId is string && data.mediaId == mediaId && data.mediaId.size() <= 128
+        && data.deviceId is string && data.deviceId == deviceId && data.deviceId.size() <= 64
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 180
+        && data.mimeType is string && data.mimeType.size() <= 80
+        && data.type in ['photo', 'video', 'gif']
+        && data.category is string && data.category.size() <= 40
+        && data.size is number && data.size >= 0
+        && data.width is number && data.width >= 0
+        && data.height is number && data.height >= 0
+        && (!('duration' in data) || (data.duration is number && data.duration >= 0))
+        && data.createdAt is number && data.createdAt >= 0
+        && data.isFavorite is bool
+        && data.isEnhanced is bool
+        && data.isDeleted is bool
+        && (!('downloadUrl' in data) || (data.downloadUrl is string && data.downloadUrl.size() <= 2048))
+        && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 400))
+        && data.updatedAt == request.time;
+    }
+
+    match /adminConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'gallery';
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && configId == 'gallery'
+        && isValidAdminSettings(incoming());
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'gallery'
+        && isValidAdminSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tagline',
+          'showHdBanner',
+          'hdBannerTitle',
+          'hdBannerSubtitle',
+          'hdBorderAnimation',
+          'enhancerEnabled',
+          'maintenanceMode',
+          'maintenanceMessage',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Owner-only personal device registry
+    match /devices/{deviceId} {
+      allow get: if isAdmin() && isValidId(deviceId);
+      allow list: if isAdmin() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isAdmin() && isValidId(deviceId) && isValidSyncedDevice(incoming(), deviceId);
+      allow update: if isAdmin()
+        && isValidId(deviceId)
+        && isValidSyncedDevice(incoming(), deviceId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().deviceId == existing().deviceId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'platform',
+          'itemCount',
+          'totalBytes',
+          'lastActiveAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(deviceId) && existing().ownerUid == request.auth.uid;
+
+      // Owner-only per-device media records (Master Gate verifies parent device exists & belongs to owner)
+      match /media/{mediaId} {
+        allow get: if isAdmin()
+          && isValidId(deviceId)
+          && isValidId(mediaId)
+          && exists(/databases/$(database)/documents/devices/$(deviceId))
+          && get(/databases/$(database)/documents/devices/$(deviceId)).data.ownerUid == request.auth.uid;
+        allow list: if isAdmin() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isAdmin()
+          && isValidId(deviceId)
+          && isValidId(mediaId)
+          && isValidSyncedMediaItem(incoming(), deviceId, mediaId)
+          && exists(/databases/$(database)/documents/devices/$(deviceId))
+          && get(/databases/$(database)/documents/devices/$(deviceId)).data.ownerUid == request.auth.uid;
+        allow update: if isAdmin()
+          && isValidId(deviceId)
+          && isValidId(mediaId)
+          && isValidSyncedMediaItem(incoming(), deviceId, mediaId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().deviceId == existing().deviceId
+          && incoming().mediaId == existing().mediaId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'mimeType',
+            'type',
+            'category',
+            'size',
+            'width',
+            'height',
+            'duration',
+            'createdAt',
+            'isFavorite',
+            'isEnhanced',
+            'isDeleted',
+            'downloadUrl',
+            'storagePath',
+            'updatedAt'
+          ]);
+        allow delete: if isAdmin() && isValidId(deviceId) && isValidId(mediaId) && existing().ownerUid == request.auth.uid;
+      }
+    }
+  }
+}
